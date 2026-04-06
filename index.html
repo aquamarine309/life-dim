@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=Edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>HTML</title>
+  <title>生命维度</title>
 
   <!-- HTML -->
 
@@ -19,8 +19,8 @@
   <div id="app" :class="isNaN(player.life) ? 'bad' : ''">
     <h2>生命维度</h2>
     <div>你有 {{ format(player.life, 3, true) }} 生命精华</div>
-    <div v-if="!bugFixed">
-      <div v-if="isNaN(player.life)" class="warn">NaN病毒入侵，生命已凋亡 <button @click="bugFixed = true">大坍缩</button></div>
+    <div v-if="!player.bugFixed">
+      <div v-if="isNaN(player.life)" class="warn">NaN病毒入侵，生命已凋亡 <button @click="player.bugFixed = true">大坍缩</button></div>
       <div class="info" @click="info = false" v-if="info">
         <p>游戏规则(点击以关闭)：</p>
         <p>你初始有 {{ format(1) }} 个生命精华</p>
@@ -36,7 +36,7 @@
         <span><button @click="purchase(0)">价格：{{ getDimCost(0) / player.life > 1e4 ? "很多" : format(getDimCost(0), 1) }} 精华</button></span>
       </div>
       <template v-for="i in 7">
-        <div class="dim-row" v-if="maxUnlocked >= i">
+        <div class="dim-row" v-if="player.maxUnlocked >= i">
           <span>第{{ i + 1 }}生命维度({{ format(player.dim[i].amount) }})</span>
           <span v-if="i !== 7"><button @click="next(i)">{{ getDimText(i) }}</button></span>
           <span>产出：{{ format(getProd(i), 3) }}</span>
@@ -44,16 +44,18 @@
       </template>
       <br>
       <div class="dim-row">
-        <span>自动购买：{{ autobuyer ? "有" : "无" }}</span>
-        <span><button @click="buyAutobuyer(1e5)">{{ autobuyer ? "买了" : "价格：1e5 精华" }}</button></span>
+        <span>自动购买：{{ player.autobuyer ? "有" : "无" }}</span>
+        <span v-if="!player.autobuyer"><button @click="buyAutobuyer(1e5)">{{ player.autobuyer ? "买了" : "价格：1e5 精华" }}</button></span>
+        <span v-else><button @click="player.autobuyerActive = !player.autobuyerActive">{{ player.autobuyerActive ? "已开启" : "已关闭" }}</button></span>
       </div>
       <div class="dim-row">
         <span>自动生产：支持 {{ player.autoGen }} 个维度</span>
-        <span><button @click="buyAutoGen()">价格：{{ format(getAutoGenCost()) }} 精华</button></span>
+        <span v-if="player.autoGen < 7"><button @click="buyAutoGen()">价格：{{ format(getAutoGenCost()) }} 精华</button></span>
+        <span v-if="player.autoGen > 0"><button @click="player.autoGenActive = !player.autoGenActive">{{ player.autoGenActive ? "已开启" : "已关闭" }}</button></span>
       </div>
       <div class="dim-row">
-        <span>随机获得10个低级维度：{{ prodLower ? "有" : "无" }}</span>
-        <span><button @click="buyProdLower(1e6)">{{ prodLower ? "买了" : "价格：1e6 精华" }}</button></span>
+        <span>随机获得10个低级维度：{{ player.prodLower ? "有" : "无" }}</span>
+        <span><button @click="buyProdLower(1e6)">{{ player.prodLower ? "买了" : "价格：1e6 精华" }}</button></span>
       </div>
       <div class="dim-row">
         <span>黑洞：冷却时间 / {{ format(2 ** player.lessCD, 1) }}</span>
@@ -61,8 +63,13 @@
       </div>
 
       <div class="dim-row">
-        <span>产出加倍：{{ multiProd ? "有" : "无" }}</span>
+        <span>产出加倍：{{ player.multiProd ? "有" : "无" }}</span>
         <span><button @click="buyMultiProd(1e10)">价格：{{ format(1e10) }} 精华</button></span>
+      </div>
+      
+      <div class="dim-row">
+        <button @click="saveGame">存档</button>
+        <button @click="loadGame">读档</button>
       </div>
     </div>
     <div v-else>
@@ -72,11 +79,6 @@
       <br>
       <h2>制作组</h2>
       <div>Aquamarine</div>
-      <br>
-      <h2>特别鸣谢</h2>
-      <div>紫色按钮</div>
-      <div>红色灯光师</div>
-      <div>第一批测出游戏bug的玩家们</div>
       <br>
       <br>
       <h1>感谢游玩！</h1>
