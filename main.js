@@ -64,7 +64,7 @@ const app = new Vue({
     next(x) {
       if (this.player.dim[x].amount === 0) return;
       if (this.player.dim[x].time < this.getDimCD(x)) return;
-      const d = Math.floor(this.player.dim[x].time / this.getDimCD(x));
+      const d = Math.min(Math.floor(this.player.dim[x].time / this.getDimCD(x)), this.player.dim[x].amount);
       this.player.dim[x + 1].amount += d * (this.multiProd ? x + 1 : 1);
       if (this.prodLower && x >= 1) {
         this.player.dim[Math.floor(Math.random() * x)].amount += 10 * d;
