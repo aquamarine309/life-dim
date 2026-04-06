@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>HTML</title>
+
+  <!-- HTML -->
+
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="app" :class="isNaN(player.life) ? 'bad' : ''">
+    <h2>生命维度</h2>
+    <div>你有 {{ format(player.life, 3, true) }} 生命精华</div>
+    <div v-if="!bugFixed">
+      <div v-if="isNaN(player.life)" class="warn">NaN病毒入侵，生命已凋亡 <button @click="bugFixed = true">大坍缩</button></div>
+      <div class="info" @click="info = false" v-if="info">
+        <p>游戏规则(点击以关闭)：</p>
+        <p>你初始有 {{ format(1) }} 个生命精华</p>
+        <p>生命精华用于购买第一维度</p>
+        <p>每个维度等待一定时间可以生产下一维度</p>
+        <p>等待时间和维度数量有关，数量数量越多，等待时间越短</p>
+        <p>第二维度起，维度生产生命精华</p>
+      </div>
+      <br>
+      <div class="dim-row">
+        <span>第1生命维度({{ format(player.dim[0].amount) }})</span>
+        <span><button @click="next(0)">{{ getDimText(0) }}</button></span>
+        <span><button @click="purchase(0)">价格：{{ getDimCost(0) / player.life > 1e4 ? "很多" : format(getDimCost(0), 1) }} 精华</button></span>
+      </div>
+      <template v-for="i in 7">
+        <div class="dim-row" v-if="maxUnlocked >= i">
+          <span>第{{ i + 1 }}生命维度({{ format(player.dim[i].amount) }})</span>
+          <span v-if="i !== 7"><button @click="next(i)">{{ getDimText(i) }}</button></span>
+          <span>产出：{{ format(getProd(i), 3) }}</span>
+        </div>
+      </template>
+      <br>
+      <div class="dim-row">
+        <span>自动购买：{{ autobuyer ? "有" : "无" }}</span>
+        <span><button @click="buyAutobuyer(1e5)">{{ autobuyer ? "买了" : "价格：1e5 精华" }}</button></span>
+      </div>
+      <div class="dim-row">
+        <span>自动生产：支持 {{ player.autoGen }} 个维度</span>
+        <span><button @click="buyAutoGen()">价格：{{ format(getAutoGenCost()) }} 精华</button></span>
+      </div>
+      <div class="dim-row">
+        <span>随机获得10个低级维度：{{ prodLower ? "有" : "无" }}</span>
+        <span><button @click="buyProdLower(1e6)">{{ prodLower ? "买了" : "价格：1e6 精华" }}</button></span>
+      </div>
+      <div class="dim-row">
+        <span>黑洞：冷却时间 / {{ format(2 ** player.lessCD, 1) }}</span>
+        <span><button @click="buyLessCD()">价格：{{ format(getLessCDCost()) }} 精华</button></span>
+      </div>
+
+      <div class="dim-row">
+        <span>产出加倍：{{ multiProd ? "有" : "无" }}</span>
+        <span><button @click="buyMultiProd(1e10)">价格：{{ format(1e10) }} 精华</button></span>
+      </div>
+    </div>
+    <div v-else>
+      <br>
+      <br>
+      <div><b>珍爱生命，远离NaN</b></div>
+      <br>
+      <h2>制作组</h2>
+      <div>Aquamarine</div>
+      <br>
+      <br>
+      <br>
+      <h1>感谢游玩！</h1>
+    </div>
+  </div>
+  <script src="main.js" type="module"></script>
+</body>
+
+</html>
